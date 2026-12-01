@@ -20,12 +20,10 @@ typedef struct {
     DataKata daftar[MAX_KATA_PER_ABJAD];  
 } KelompokAbjad;
 
-
 typedef struct {
     KelompokAbjad kelompok[JUMLAH_ABJAD]; 
     int           total_unik;             
 } HasilData;
-
 
 void siapkan_data(HasilData *hasil);
 int proses_file(const char *nama_file, HasilData *hasil);
