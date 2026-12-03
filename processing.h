@@ -5,7 +5,7 @@
 #define JUMLAH_ABJAD        26     
 #define MIN_PANJANG_KATA     4     
 #define MAX_PANJANG_KATA   100     
-#define MAX_KATA_PER_ABJAD 2000    
+#define MAX_KATA_PER_ABJAD 10000   
 
 
 typedef struct {
