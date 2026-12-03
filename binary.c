@@ -1,26 +1,69 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 
 #include "binary.h"
 
+/* Memeriksa apakah isi kata valid */
+static int kata_valid(const char *kata, int panjang, char abjad)
+{
+    int i;
 
-/* ==================================================
-   FUNGSI 1: MENYIMPAN DATA KE FILE BINER
-   ================================================== */
+    if (panjang < MIN_PANJANG_KATA ||
+        panjang > MAX_PANJANG_KATA) {
+        return 0;
+    }
 
-int simpan_file_biner(
-    const char *nama_file,
-    const HasilData *hasil
-) {
+    if (kata[0] != abjad) {
+        return 0;
+    }
+
+    for (i = 0; i < panjang; i++) {
+        if (kata[i] < 'a' || kata[i] > 'z') {
+            return 0;
+        }
+    }
+
+    return 1;
+}
+
+/* Menyimpan data ke file biner */
+int simpan_file_biner(const char *nama_file, const HasilData *hasil)
+{
     FILE *fp;
     int i, j;
+    int total = 0;
 
-    int total_kata;
-    char abjad;
-    int jumlah_kata;
-    int panjang_kata;
-    int frekuensi;
+    if (hasil == NULL || nama_file == NULL)
+        return 0;
+
+    /* Validasi sebelum menyimpan */
+    for (i = 0; i < JUMLAH_ABJAD; i++) {
+        const KelompokAbjad *kelompok = &hasil->kelompok[i];
+
+        if (kelompok->abjad != 'a' + i ||
+            kelompok->jumlah < 0 ||
+            kelompok->jumlah > MAX_KATA_PER_ABJAD) {
+            return 0;
+        }
+
+        total += kelompok->jumlah;
+
+        for (j = 0; j < kelompok->jumlah; j++) {
+            const DataKata *data = &kelompok->daftar[j];
+
+            if (data->panjang != strlen(data->kata) ||
+                !kata_valid(data->kata, data->panjang,
+                            kelompok->abjad) ||
+                data->frekuensi < 1) {
+                return 0;
+            }
+        }
+    }
+
+    if (total != hasil->total_unik)
+        return 0;
 
     fp = fopen(nama_file, "wb");
 
@@ -29,91 +72,53 @@ int simpan_file_biner(
         return 0;
     }
 
-    /* Menyimpan header: total kata unik */
-    total_kata = hasil->total_unik;
-
-    if (fwrite(&total_kata, sizeof(int), 1, fp) != 1) {
+    if (fwrite(&total, sizeof(int), 1, fp) != 1) {
         fclose(fp);
         return 0;
     }
 
-    /* Menyimpan data dari abjad a sampai z */
     for (i = 0; i < JUMLAH_ABJAD; i++) {
+        char abjad = hasil->kelompok[i].abjad;
+        int jumlah = hasil->kelompok[i].jumlah;
 
-        abjad = hasil->kelompok[i].abjad;
-        jumlah_kata = hasil->kelompok[i].jumlah;
-
-        /* Menyimpan abjad */
-        if (fwrite(&abjad, sizeof(char), 1, fp) != 1) {
+        if (fwrite(&abjad, sizeof(char), 1, fp) != 1 ||
+            fwrite(&jumlah, sizeof(int), 1, fp) != 1) {
             fclose(fp);
             return 0;
         }
 
-        /* Menyimpan jumlah kata pada abjad tersebut */
-        if (fwrite(&jumlah_kata, sizeof(int), 1, fp) != 1) {
-            fclose(fp);
-            return 0;
-        }
+        for (j = 0; j < jumlah; j++) {
+            const DataKata *data = &hasil->kelompok[i].daftar[j];
 
-        /* Menyimpan setiap kata */
-        for (j = 0; j < jumlah_kata; j++) {
-
-            panjang_kata =
-                hasil->kelompok[i].daftar[j].panjang;
-
-            frekuensi =
-                hasil->kelompok[i].daftar[j].frekuensi;
-
-            /* Menyimpan panjang kata */
-            if (fwrite(&panjang_kata, sizeof(int), 1, fp) != 1) {
-                fclose(fp);
-                return 0;
-            }
-
-            /* Menyimpan isi kata tanpa karakter '\0' */
-            if (fwrite(
-                hasil->kelompok[i].daftar[j].kata,
-                sizeof(char),
-                panjang_kata,
-                fp
-            ) != (size_t)panjang_kata) {
-                fclose(fp);
-                return 0;
-            }
-
-            /* Menyimpan frekuensi kata */
-            if (fwrite(&frekuensi, sizeof(int), 1, fp) != 1) {
+            if (fwrite(&data->panjang, sizeof(int), 1, fp) != 1 ||
+                fwrite(data->kata, sizeof(char),
+                       data->panjang, fp) != (size_t)data->panjang ||
+                fwrite(&data->frekuensi, sizeof(int), 1, fp) != 1) {
                 fclose(fp);
                 return 0;
             }
         }
     }
 
-    fclose(fp);
+    if (fclose(fp) != 0)
+        return 0;
 
     printf("Data berhasil disimpan ke file biner!\n");
-
     return 1;
 }
 
-
-/* ==================================================
-   FUNGSI 2: MEMBACA DATA DARI FILE BINER
-   ================================================== */
-
-int baca_file_biner(
-    const char *nama_file,
-    HasilData *hasil
-) {
+/* Membaca data dari file biner */
+int baca_file_biner(const char *nama_file, HasilData *hasil)
+{
     FILE *fp;
+    HasilData *sementara;
     int i, j;
-
     int total_kata;
-    char abjad;
-    int jumlah_kata;
-    int panjang_kata;
-    int frekuensi;
     int jumlah_total = 0;
+    int berhasil = 0;
+
+    if (nama_file == NULL || hasil == NULL)
+        return 0;
 
     fp = fopen(nama_file, "rb");
 
@@ -122,104 +127,91 @@ int baca_file_biner(
         return 0;
     }
 
-    /* Membaca header */
-    if (fread(&total_kata, sizeof(int), 1, fp) != 1) {
+    /* Menggunakan memori dinamis agar tidak membebani stack */
+    sementara = malloc(sizeof(HasilData));
+
+    if (sementara == NULL) {
         fclose(fp);
         return 0;
     }
+
+    memset(sementara, 0, sizeof(HasilData));
+
+    if (fread(&total_kata, sizeof(int), 1, fp) != 1)
+        goto selesai;
 
     if (total_kata < 0 ||
-        total_kata > JUMLAH_ABJAD * MAX_KATA_PER_ABJAD) {
-        fclose(fp);
-        return 0;
-    }
+        total_kata > JUMLAH_ABJAD * MAX_KATA_PER_ABJAD)
+        goto selesai;
 
-    /* Mengosongkan struktur sebelum diisi */
-    memset(hasil, 0, sizeof(HasilData));
+    sementara->total_unik = total_kata;
 
-    hasil->total_unik = total_kata;
-
-    /* Membaca data abjad a sampai z */
     for (i = 0; i < JUMLAH_ABJAD; i++) {
+        char abjad;
+        int jumlah_kata;
 
-        /* Membaca abjad */
-        if (fread(&abjad, sizeof(char), 1, fp) != 1) {
-            fclose(fp);
-            return 0;
-        }
-
-        /* Membaca jumlah kata */
-        if (fread(&jumlah_kata, sizeof(int), 1, fp) != 1) {
-            fclose(fp);
-            return 0;
-        }
+        if (fread(&abjad, sizeof(char), 1, fp) != 1 ||
+            fread(&jumlah_kata, sizeof(int), 1, fp) != 1)
+            goto selesai;
 
         if (abjad != 'a' + i ||
             jumlah_kata < 0 ||
-            jumlah_kata > MAX_KATA_PER_ABJAD) {
-            fclose(fp);
-            return 0;
-        }
+            jumlah_kata > MAX_KATA_PER_ABJAD)
+            goto selesai;
 
-        hasil->kelompok[i].abjad = abjad;
-        hasil->kelompok[i].jumlah = jumlah_kata;
+        sementara->kelompok[i].abjad = abjad;
+        sementara->kelompok[i].jumlah = jumlah_kata;
 
-        /* Membaca setiap kata */
         for (j = 0; j < jumlah_kata; j++) {
+            DataKata *data = &sementara->kelompok[i].daftar[j];
 
-            /* Membaca panjang kata */
-            if (fread(&panjang_kata, sizeof(int), 1, fp) != 1) {
-                fclose(fp);
-                return 0;
-            }
+            if (fread(&data->panjang, sizeof(int), 1, fp) != 1)
+                goto selesai;
 
-            if (panjang_kata < MIN_PANJANG_KATA ||
-                panjang_kata > MAX_PANJANG_KATA) {
-                fclose(fp);
-                return 0;
-            }
+            if (data->panjang < MIN_PANJANG_KATA ||
+                data->panjang > MAX_PANJANG_KATA)
+                goto selesai;
 
-            /* Membaca isi kata */
-            if (fread(
-                hasil->kelompok[i].daftar[j].kata,
-                sizeof(char),
-                panjang_kata,
-                fp
-            ) != (size_t)panjang_kata) {
-                fclose(fp);
-                return 0;
-            }
+            if (fread(data->kata, sizeof(char),
+                      data->panjang, fp) != (size_t)data->panjang)
+                goto selesai;
 
-            /* Menambahkan karakter akhir string */
-            hasil->kelompok[i].daftar[j].kata[panjang_kata] = '\0';
+            data->kata[data->panjang] = '\0';
 
-            /* Membaca frekuensi */
-            if (fread(&frekuensi, sizeof(int), 1, fp) != 1) {
-                fclose(fp);
-                return 0;
-            }
+            if (fread(&data->frekuensi, sizeof(int), 1, fp) != 1)
+                goto selesai;
 
-            if (frekuensi < 1 ||
-                hasil->kelompok[i].daftar[j].kata[0] != abjad) {
-                fclose(fp);
-                return 0;
-            }
-
-            hasil->kelompok[i].daftar[j].panjang = panjang_kata;
-            hasil->kelompok[i].daftar[j].frekuensi = frekuensi;
+            if (!kata_valid(data->kata, data->panjang, abjad) ||
+                data->frekuensi < 1)
+                goto selesai;
 
             jumlah_total++;
         }
     }
 
-    fclose(fp);
+    if (jumlah_total != total_kata)
+        goto selesai;
+        
+    /*memastikan tidak ada data tambahan di akhir file*/
+    if (fgetc(fp) != EOF)
+        goto selesai;
 
-    /* Memastikan jumlah kata sesuai header */
-    if (jumlah_total != total_kata) {
+    /* Data baru disalin jika seluruh proses berhasil */
+    if (fclose(fp) != 0) {
+        free(sementara);
         return 0;
     }
 
+    *hasil = *sementara;
+    berhasil = 1;
+
     printf("Data berhasil dibaca dari file biner!\n");
 
-    return 1;
+    free(sementara);
+    return berhasil;
+
+selesai:
+    fclose(fp);
+    free(sementara);
+    return 0;
 }
