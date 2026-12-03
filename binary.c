@@ -53,7 +53,7 @@ int simpan_file_biner(const char *nama_file, const HasilData *hasil)
         for (j = 0; j < kelompok->jumlah; j++) {
             const DataKata *data = &kelompok->daftar[j];
 
-            if (data->panjang != strlen(data->kata) ||
+            if ((size_t)data->panjang != strlen(data->kata) ||
                 !kata_valid(data->kata, data->panjang,
                             kelompok->abjad) ||
                 data->frekuensi < 1) {
@@ -191,7 +191,7 @@ int baca_file_biner(const char *nama_file, HasilData *hasil)
 
     if (jumlah_total != total_kata)
         goto selesai;
-        
+
     /*memastikan tidak ada data tambahan di akhir file*/
     if (fgetc(fp) != EOF)
         goto selesai;
