@@ -62,34 +62,29 @@ int cari_kata(
     /* Menyimpan informasi kata yang ditemukan */
     *hasil_cari = kelompok->daftar[posisi];
 
-    /* Menghitung peringkat berdasarkan frekuensi,
-       panjang kata, dan urutan alfabet */
+    /* Menghitung peringkat hanya dalam kelompok abjad yang sama */
     int jumlah_diatas = 0;
 
-    for (int i = 0; i < JUMLAH_ABJAD; i++) {
-        const KelompokAbjad *grup = &hasil->kelompok[i];
+    for (int i = 0; i < kelompok->jumlah; i++) {
+        const DataKata *data = &kelompok->daftar[i];
 
-        for (int j = 0; j < grup->jumlah; j++) {
-            const DataKata *data = &grup->daftar[j];
-
-            if (data->frekuensi > hasil_cari->frekuensi) {
-                jumlah_diatas++;
-            }
-            else if (data->frekuensi == hasil_cari->frekuensi &&
-                     data->panjang > hasil_cari->panjang) {
-                jumlah_diatas++;
-            }
-            else if (data->frekuensi == hasil_cari->frekuensi &&
-                     data->panjang == hasil_cari->panjang &&
-                     strcmp(data->kata, hasil_cari->kata) < 0) {
-                jumlah_diatas++;
-            }
+        if (data->frekuensi > hasil_cari->frekuensi) {
+            jumlah_diatas++;
+        }
+        else if (data->frekuensi == hasil_cari->frekuensi &&
+                data->panjang > hasil_cari->panjang) {
+            jumlah_diatas++;
+        }
+        else if (data->frekuensi == hasil_cari->frekuensi &&
+                data->panjang == hasil_cari->panjang &&
+                strcmp(data->kata, hasil_cari->kata) < 0) {
+            jumlah_diatas++;
         }
     }
 
-    *peringkat = jumlah_diatas + 1;
+*peringkat = jumlah_diatas + 1;
 
-    return 1;
+return 1;
 }
 
 
