@@ -116,14 +116,14 @@ int main(void)
 
     do {
         printf("\n");
-        printf("==========================================\n");
+        printf("============================================\n");
         printf("       PROGRAM PENGOLAHAN DATA KATA\n");
-        printf("==========================================\n");
+        printf("============================================\n");
         printf("1. Simpan data ke file biner\n");
         printf("2. Tampilkan kata berdasarkan abjad\n");
         printf("3. Cari kata\n");
         printf("4. Keluar\n");
-        printf("==========================================\n");
+        printf("============================================\n");
         printf("Masukkan pilihan: ");
 
         pilihan = input_angka();
