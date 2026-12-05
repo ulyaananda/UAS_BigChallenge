@@ -103,25 +103,18 @@ void tampilkan_hasil_pencarian(
         &hasil_cari,
         &peringkat
     );
-    printf("\n");
-    printf("========================================\n");
-    printf("           HASIL PENCARIAN KATA\n");
-    printf("========================================\n");
-
-    if (status == -1) {
-        printf("Input atau data tidak valid.\n");
+    
+        if (status == -1) {
+        printf("Input tidak valid.\n");
         return;
     }
 
     if (status == 0) {
-        printf("Kata '%s' tidak ditemukan.\n", kata);
+        printf("Kata '%s' tidak ada.\n", kata);
         return;
     }
 
-    printf("Kata       : %s\n", hasil_cari.kata);
-    printf("Frekuensi  : %d\n", hasil_cari.frekuensi);
-    printf("Panjang    : %d karakter\n", hasil_cari.panjang);
-    printf("Peringkat  : %d\n", peringkat);
-
-    printf("========================================\n");
+    printf("%s: abjad %c, frekuensi %d, peringkat ke-%d\n",
+           hasil_cari.kata, hasil_cari.kata[0],
+           hasil_cari.frekuensi, peringkat);
 }

@@ -9,8 +9,8 @@
 #include "display.h"
 #include "search.h"
 
-#define NAMA_FILE_TXT "Data-25K.txt"
 #define NAMA_FILE_BIN "hasil.bin"
+static char nama_file_txt[256];
 
 
 /* Membaca input angka dari pengguna */
@@ -50,7 +50,7 @@ int buat_file_biner(HasilData *hasil)
 
     siapkan_data(hasil);
 
-    if (!proses_file(NAMA_FILE_TXT, hasil)) {
+    if (!proses_file(nama_file_txt, hasil)) {
         printf("Gagal memproses file teks.\n");
         return 0;
     }
@@ -113,6 +113,26 @@ int main(void)
 
     int pilihan;
     int sudah_disimpan = 0;
+
+    while (1) {
+    FILE *uji;
+
+    printf("Masukkan nama file input (txt): ");
+
+    if (fgets(nama_file_txt, sizeof(nama_file_txt), stdin) == NULL) {
+        free(hasil);
+        return 1;
+    }
+
+    nama_file_txt[strcspn(nama_file_txt, "\r\n")] = '\0';
+
+    uji = fopen(nama_file_txt, "r");
+    if (uji != NULL) {
+        fclose(uji);
+        break;
+    }
+    printf("File \"%s\" tidak dapat dibuka. Coba lagi.\n", nama_file_txt);
+}
 
     do {
         printf("\n");
