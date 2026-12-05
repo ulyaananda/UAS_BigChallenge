@@ -11,9 +11,9 @@ void tampilkan_berdasarkan_abjad(const HasilData *hasil, int n)
     }
 
     printf("\n");
-    printf("====================================\n");
+    printf("===========================================\n");
     printf("       DAFTAR KATA BERDASARKAN ABJAD\n");
-    printf("====================================\n");
+    printf("===========================================\n");
 
     for (int i = 0; i < JUMLAH_ABJAD; i++) {
         const KelompokAbjad *kelompok = &hasil->kelompok[i];
@@ -46,9 +46,9 @@ void tampilkan_berdasarkan_frekuensi(const HasilData *hasil)
     }
 
     printf("\n");
-    printf("========================================\n");
+    printf("===============================================\n");
     printf("       DAFTAR KATA BERDASARKAN FREKUENSI\n");
-    printf("========================================\n");
+    printf("===============================================\n");
 
     printf("%-5s %-20s %-15s\n", "No.", "Kata", "Frekuensi");
     printf("----------------------------------------\n");
