@@ -3,7 +3,7 @@
 #include "display.h"
 
 /* Menampilkan kata berdasarkan kelompok abjad */
-void tampilkan_berdasarkan_abjad(const HasilData *hasil)
+void tampilkan_berdasarkan_abjad(const HasilData *hasil, int n)
 {
     if (hasil == NULL) {
         printf("Data tidak tersedia.\n");
@@ -20,13 +20,20 @@ void tampilkan_berdasarkan_abjad(const HasilData *hasil)
 
         printf("\nHuruf %c (%d kata):\n",
                kelompok->abjad, kelompok->jumlah);
+        
+        int batas = kelompok->jumlah;
 
-        for (int j = 0; j < kelompok->jumlah; j++) {
-            printf("%-20s Frekuensi: %d\n",
-                   kelompok->daftar[j].kata,
-                   kelompok->daftar[j].frekuensi);
+        if (batas > n) {
+            batas = n;
         }
+
+        for (int j = 0; j < batas; j++) {
+            printf("%-20s Frekuensi: %d\n",
+                    kelompok->daftar[j].kata,
+                    kelompok->daftar[j].frekuensi);
+        }   
     }
+    printf("\nTotal kata unik: %d\n", hasil->total_unik);
 }
 
 
