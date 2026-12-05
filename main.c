@@ -199,7 +199,7 @@ int main(void)
                     break;
                 }
 
-                printf("\nMasukkan kata yang ingin dicari: \n");
+                printf("\nMasukkan kata yang ingin dicari: ");
 
                 if (fgets(kata, sizeof(kata), stdin) == NULL) {
                     printf("Gagal membaca input.\n");
