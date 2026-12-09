@@ -148,6 +148,10 @@ int main(void)
 
         pilihan = input_angka();
 
+        if (pilihan == -1 && feof(stdin)) {
+            break;
+        }
+
         switch (pilihan) {
 
             /* MENU 1: SIMPAN DATA */
@@ -206,7 +210,7 @@ int main(void)
                     break;
                 }
 
-                kata[strcspn(kata, "\n")] = '\0';
+                kata[strcspn(kata, "\r\n")] = '\0';
 
                 tampilkan_hasil_pencarian(hasil, kata);
 
