@@ -71,13 +71,8 @@ int cari_kata(
         if (data->frekuensi > hasil_cari->frekuensi) {
             jumlah_diatas++;
         }
-        else if (data->frekuensi == hasil_cari->frekuensi &&
-                data->panjang > hasil_cari->panjang) {
-            jumlah_diatas++;
-        }
-        else if (data->frekuensi == hasil_cari->frekuensi &&
-                data->panjang == hasil_cari->panjang &&
-                strcmp(data->kata, hasil_cari->kata) < 0) {
+                else if (data->frekuensi == hasil_cari->frekuensi &&
+                 strcmp(data->kata, hasil_cari->kata) < 0) {
             jumlah_diatas++;
         }
     }
