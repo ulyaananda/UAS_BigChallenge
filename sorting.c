@@ -10,12 +10,6 @@ int perlu_tukar(const DataKata *a, const DataKata *b)
     if (a->frekuensi > b->frekuensi) {
         return 0;
     }
-    if (a->panjang > b->panjang) {
-        return 1;
-    }
-    if (a->panjang < b->panjang) {
-        return 0;
-    }
     if (strcmp(a->kata, b->kata) > 0) {
         return 1;
     }
